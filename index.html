@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EduTrack Pro — Student Grade Management Dashboard</title>
+<meta name="description" content="EduTrack Pro: a modern, Google Sheets-backed student grade management dashboard." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>" />
+<link rel="stylesheet" href="css/styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.js" defer></script>
+</head>
+<body>
+  <div id="global-loader" class="global-loader"></div>
+
+  <div class="app-shell">
+    
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__brand-mark"><i data-lucide="graduation-cap"></i></div>
+        <div>
+          <p class="sidebar__brand-name">EduTrack Pro</p>
+          <p class="sidebar__brand-tag">Grade Management</p>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <a href="#" class="nav-link nav-link--active" data-nav="dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+        <a href="#" class="nav-link" data-nav="students"><i data-lucide="graduation-cap"></i> Students</a>
+        <a href="#" class="nav-link" data-nav="students" data-add-student="false"><i data-lucide="user-plus"></i> Add Student</a>
+        <a href="#" class="nav-link" data-nav="leaderboard"><i data-lucide="trophy"></i> Leaderboard</a>
+        <a href="#" class="nav-link" data-nav="analytics"><i data-lucide="bar-chart-3"></i> Analytics</a>
+        <a href="#" class="nav-link" data-nav="settings"><i data-lucide="settings"></i> Settings</a>
+      </nav>
+
+      <div class="sidebar__footer">
+        EduTrack Pro v1.0<br />
+        Data source: Google Sheets
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ============ MAIN ============ -->
+    <div class="main">
+      <header class="topbar">
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+        <h1 class="topbar__title" id="page-title">Dashboard Overview</h1>
+        <div class="topbar__search">
+          <i data-lucide="search"></i>
+          <input type="text" id="header-search" placeholder="Search students..." aria-label="Search students" />
+        </div>
+        <div class="topbar__spacer"></div>
+        <div class="topbar__actions">
+          <button class="icon-btn" id="btn-refresh" title="Refresh data"><i data-lucide="refresh-cw"></i></button>
+          <button class="icon-btn" id="theme-toggle" title="Toggle dark mode"><i data-lucide="moon"></i></button>
+          <button class="icon-btn" title="Notifications"><i data-lucide="bell"></i></button>
+          <div class="topbar__avatar" title="Ms. Teacher">MT</div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- ============ DASHBOARD PAGE ============ -->
+        <section class="page page--active" data-page="dashboard">
+          <div class="hero-banner">
+            <div class="hero-banner__text">
+              <p class="hero-banner__eyebrow">Welcome back</p>
+              <h2 class="hero-banner__title">Here's how your class is performing</h2>
+              <p class="hero-banner__desc">Track marks, grades, and pass rates in real time — synced straight from your Google Sheet, no spreadsheet juggling required.</p>
+            </div>
+            <div class="hero-banner__illustration" aria-hidden="true">
+              <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="94" fill="rgba(255,255,255,0.12)"/>
+                <rect x="48" y="70" width="104" height="76" rx="10" fill="rgba(255,255,255,0.9)"/>
+                <rect x="60" y="86" width="80" height="8" rx="4" fill="#4F46E5"/>
+                <rect x="60" y="102" width="56" height="8" rx="4" fill="#06B6D4"/>
+                <rect x="60" y="118" width="66" height="8" rx="4" fill="#10B981"/>
+                <path d="M100 40 L146 62 L100 84 L54 62 Z" fill="#FBBF24"/>
+                <rect x="94" y="84" width="12" height="26" fill="#FBBF24"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stat-grid" id="stat-cards"></div>
+
+          <div class="chart-grid">
+            <div class="chart-card">
+              <h4><i data-lucide="pie-chart"></i> Grade Distribution</h4>
+              <div class="chart-card__canvas-wrap"><canvas id="chart-grade-distribution"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <h4><i data-lucide="bar-chart-2"></i> Subject Performance</h4>
+              <div class="chart-card__canvas-wrap"><canvas id="chart-subject-performance"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <h4><i data-lucide="trending-up"></i> Progress Trend</h4>
+              <div class="chart-card__canvas-wrap"><canvas id="chart-monthly-progress"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <h4><i data-lucide="scale"></i> Pass vs Fail</h4>
+              <div class="chart-card__canvas-wrap"><canvas id="chart-pass-fail"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ STUDENTS PAGE ============ -->
+        <section class="page" data-page="students">
+          <div class="section-header">
+            <div>
+              <h2>Student Records</h2>
+              <p>Search, filter, and manage every student on file.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn--ghost" id="btn-export-csv"><i data-lucide="download"></i> Export CSV</button>
+              <button class="btn btn--primary" id="btn-add-student"><i data-lucide="user-plus"></i> Add Student</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="toolbar">
+              <div class="toolbar__search">
+                <i data-lucide="search"></i>
+                <input type="text" id="table-search" placeholder="Search by name, ID, or class..." />
+              </div>
+              <select class="filter-select" id="filter-class"><option value="all">All classes</option></select>
+              <select class="filter-select" id="filter-grade">
+                <option value="all">All grades</option>
+                <option value="A+">A+</option><option value="A">A</option><option value="B">B</option>
+                <option value="C">C</option><option value="D">D</option><option value="F">F</option>
+              </select>
+              <select class="filter-select" id="filter-status">
+                <option value="all">All statuses</option>
+                <option value="PASS">Pass</option>
+                <option value="FAIL">Fail</option>
+              </select>
+              <button class="btn btn--ghost" id="btn-clear-filters"><i data-lucide="x-circle"></i> Clear</button>
+            </div>
+            <div id="student-table"></div>
+          </div>
+        </section>
+
+        <!-- ============ LEADERBOARD PAGE ============ -->
+        <section class="page" data-page="leaderboard">
+          <div class="section-header">
+            <div>
+              <h2>Leaderboard</h2>
+              <p>Top performers across the whole class, ranked by overall percentage.</p>
+            </div>
+          </div>
+          <div id="leaderboard-container"></div>
+        </section>
+
+        <!-- ============ ANALYTICS PAGE ============ -->
+        <section class="page" data-page="analytics">
+          <div class="section-header">
+            <div>
+              <h2>Analytics</h2>
+              <p>Deeper insight into class-wide performance and subject trends.</p>
+            </div>
+          </div>
+          <div id="analytics-container"></div>
+        </section>
+
+        <!-- ============ SETTINGS PAGE ============ -->
+        <section class="page" data-page="settings">
+          <div class="section-header">
+            <div>
+              <h2>Settings</h2>
+              <p>Connect EduTrack Pro to a live Google Sheet, or keep using local demo data.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <p style="margin-top:0; font-size:0.85rem; color:var(--text-muted);">
+              Currently active data source: <strong id="settings-active-source">Local demo storage</strong>
+            </p>
+            <form id="settings-form" class="settings-grid">
+              <label class="radio-option">
+                <input type="radio" name="dataSource" value="local" id="settings-datasource-local" />
+                <span>
+                  <strong>Local demo storage</strong>
+                  <span class="desc">Runs entirely in your browser with sample data. No setup required — perfect for demos.</span>
+                </span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="dataSource" value="sheets" id="settings-datasource-sheets" />
+                <span>
+                  <strong>Google Sheets (live)</strong>
+                  <span class="desc">Reads and writes a real "Students" sheet through your deployed Apps Script Web App. See README for setup.</span>
+                </span>
+              </label>
+
+              <div class="form-field" id="settings-url-field">
+                <span>Apps Script Web App URL</span>
+                <input type="url" name="sheetsUrl" id="settings-url-input" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+
+              <button type="submit" class="btn btn--primary" style="width:fit-content;"><i data-lucide="save"></i> Save Settings</button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ ADD/EDIT STUDENT MODAL ============ -->
+  <div class="modal" id="student-modal"></div>
+
+  <script type="module" src="dist/app.js"></script>
+</body>
+</html>

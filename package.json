@@ -1,0 +1,25 @@
+{
+  "name": "edutrack-pro",
+  "version": "1.0.0",
+  "description": "EduTrack Pro — Student Grade Management Dashboard with a Google Sheets-backed data layer.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "serve": "npx serve ."
+  },
+  "keywords": [
+    "dashboard",
+    "typescript",
+    "google-sheets",
+    "chart.js",
+    "education"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^30.0.1",
+    "typescript": "^7.0.2"
+  }
+}
