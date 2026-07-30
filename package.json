@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "mkdir -p dist && cp index.html dist && tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch",
     "serve": "npx serve ."
   },
